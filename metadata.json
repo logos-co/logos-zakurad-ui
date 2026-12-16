@@ -1,0 +1,32 @@
+{
+  "name": "zakurad_ui",
+  "display_name": "Zcash Zakura Node",
+  "version": "0.1.0",
+  "type": "ui_qml",
+  "interface": "universal",
+  "category": "wallet",
+  "description": "Run and manage a local Zcash node (Zakura): pruned or archive storage, offline pruning, sync progress, peers, P2P stack, optional TCP listeners, and the node log.",
+  "author": "Logos Core Team",
+  "main": "zakurad_ui_plugin",
+  "icon": "src/icons/zakurad.png",
+  "view": "qml/Main.qml",
+  "dependencies": [
+    { "name": "zakurad_module", "version": "~0.1.0" }
+  ],
+  "provides": [
+    { "intent": "zcash.zakura.configure",
+      "params": [ { "name": "network", "type": "string", "required": false,
+                    "description": "mainnet or testnet; the node to show" } ],
+      "handoff": true }
+  ],
+  "codegen": {
+    "rep": "src/ZakuradBackend.rep",
+    "backend_class": "ZakuradBackend",
+    "backend_header": "ZakuradBackend.h"
+  },
+  "nix": {
+    "packages": { "build": [], "runtime": ["qt6.qtdeclarative"] },
+    "external_libraries": [],
+    "cmake": { "find_packages": [], "extra_sources": [] }
+  }
+}
