@@ -292,9 +292,11 @@ Item {
                         LogosText {
                             objectName: "storageStatusText"
                             textFormat: Text.PlainText
-                            text: root.running
-                                  ? ((root.st.storageMode || "pruned") + (root.st.pruned ? " (pruned)" : " (full)"))
-                                  : (root.cfg.storageMode || "pruned")
+                            // The node's own mode while it runs; "pruned" in status says the same thing.
+                            readonly property string mode: root.running
+                                ? (root.st.storageMode || (root.st.pruned === false ? "archive" : "pruned"))
+                                : (root.cfg.storageMode || "pruned")
+                            text: mode === "archive" ? "Archive (full history)" : "Pruned"
                         }
                         LogosText { text: "Retained from"; color: Theme.palette.textTertiary }
                         LogosText { objectName: "retainedHeightText"; textFormat: Text.PlainText; text: root.running ? root.fmtNum(root.lowestRetained) : "—" }
