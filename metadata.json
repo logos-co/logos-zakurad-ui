@@ -8,10 +8,14 @@
   "description": "Run and manage a local Zcash node (Zakura): pruned or archive storage, offline pruning, sync progress, peers, P2P stack, optional TCP listeners, and the node log.",
   "author": "Logos Core Team",
   "main": "zakurad_ui_plugin",
+  "backend": "module",
   "icon": "src/icons/zakurad.png",
   "view": "qml/Main.qml",
   "dependencies": [
     { "name": "zakurad_module", "version": "~0.1.0" }
+  ],
+  "interface_dependencies": [
+    { "name": "intents", "file": "contracts/intents.lidl", "input": "logos-intents-module" }
   ],
   "provides": [
     { "intent": "zcash.zakura.configure",
