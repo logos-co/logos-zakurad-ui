@@ -186,18 +186,6 @@ Item {
                + ", tip " + fmtNum(pruneRes.tipHeight) + ")."
     }
 
-    Connections {
-        target: (typeof logos !== "undefined") ? logos : null
-        ignoreUnknownSignals: true
-        function onIntentRequested(requestId, intent, params, requesterName) {
-            if (intent !== "zcash.zakura.configure") return
-            const n = params && params.network ? String(params.network) : ""
-            if (n !== "" && root.networks.indexOf(n) < 0) { logos.respond(requestId, false, ({}), "bad_request"); return }
-            if (n !== "" && root.stopped) backend.selectNetwork(n)
-            logos.respond(requestId, true, ({}), "")
-        }
-    }
-
     Rectangle { anchors.fill: parent; color: Theme.palette.background }
 
     LogosScrollView {

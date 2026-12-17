@@ -12,6 +12,7 @@ class ZakuradBackend
     PROP(QString logText READONLY)
     PROP(QString lastError READONLY)
     PROP(bool busy READONLY)                // start, stop, or pruneState in flight
+    PROP(bool saving READONLY)              // a save in flight: one at a time, and the network stays
 
     SLOT(void selectNetwork(QString network))
     SLOT(void saveConfig(QString configJson))

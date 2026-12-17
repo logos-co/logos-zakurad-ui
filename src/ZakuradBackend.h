@@ -1,14 +1,15 @@
 #pragma once
 
-#include "logos_ui_plugin_context.h"
+#include "logos_module_context.h"
 #include "rep_ZakuradBackend_source.h"
 
+#include <QList>
 #include <QTimer>
 #include <QVariantMap>
 
 // Every zakurad_module call is made here; the QML renders. The event carries state changes
 // at once; the poll carries height, pruning gauges, and peers, which move without one.
-class ZakuradBackend : public ZakuradBackendSimpleSource, public LogosUiPluginContext {
+class ZakuradBackend : public ZakuradBackendSimpleSource, public LogosModuleContext {
     Q_OBJECT
 public:
     explicit ZakuradBackend(QObject* parent = nullptr);
@@ -20,15 +21,44 @@ public:
     void pruneState(bool dryRun) override;
     void refresh() override;
 
+    // intents_module's delivery of zcash.zakura.configure; the generated glue
+    // lets no one else call it.
+    QString deliver(const QString& dispatch, const QString& intent,
+                    const QString& paramsJson, const QString& requester);
+
 protected:
     void onContextReady() override;
+    LogosShutdown aboutToUnload() override;
 
 private:
     void poll();
     void loadConfig();
     void applyStatus(QVariantMap st);
     void probeRegtest();
+    void configure(const QString& dispatch, const QString& network);
+    bool offered(const QString& network) const;
+    bool readyFor(const QString& network) const;
+    void configureWaiting(bool waited = false);
+    void answer(const QString& dispatch, bool ok, const QString& error, int timeoutMs);
+    void answered();
 
     QTimer* m_poll = nullptr;
     bool m_stopping = false;
+    // Deliveries waiting for what their network needs: the first status that answers, for regtest
+    // the probe too, and no save in flight.
+    struct Waiting { QString dispatch, network; };
+    QList<Waiting> m_waiting;
+    bool m_statusKnown = false;
+    bool m_regtestProbed = false;  // the probe has an answer; a failed one is asked again
+    bool m_probing = false;        // one probe at a time
+    QTimer m_wait;
+    // One settings read at a time. A switch of network or a save makes a newer generation, and a
+    // reply from an older one is dropped.
+    bool m_configReading = false;
+    quint64 m_configGen = 0;
+    // Deliveries taken whose answer intents_module hasn't replied to yet: the unload waits for them.
+    int m_answering = 0;
+    bool m_unloading = false;    // aboutToUnload() ran: nothing new starts, a delivery is answered failed
+    bool m_unloadWaits = false;  // it returned Asynchronous and unloadFinished() hasn't run
+    bool m_unloadDone = false;   // it returned Synchronous or unloadFinished() ran: deliveries are refused
 };
